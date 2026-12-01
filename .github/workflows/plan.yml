@@ -1,0 +1,26 @@
+name: Plan
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # No cloud account: a sample `terraform show -json` output stands in for the real plan.
+      - run: |
+          cat > plan.json <<'JSON'
+          {"format_version":"1.2","resource_changes":[
+            {"address":"aws_db_instance.orders","change":{"actions":["update"]}},
+            {"address":"aws_security_group.web","change":{"actions":["update"]}}
+          ]}
+          JSON
+      - uses: ./.github/actions/creately
+        if: startsWith(github.head_ref, 'creately/')
+        with:
+          mode: plan-summary
+          plan-json: plan.json
+          api-url: ${{ vars.CREATELY_API_URL }}
+          token: ${{ secrets.CREATELY_CI_TOKEN }}

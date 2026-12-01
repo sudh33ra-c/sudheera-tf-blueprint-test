@@ -1,0 +1,17 @@
+name: Creately Blueprint pull requests
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  pull-requests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/creately
+        with:
+          mode: pull-requests
+          link-id: ${{ vars.CREATELY_LINK_ID }}
+          api-url: ${{ vars.CREATELY_API_URL }}
+          token: ${{ secrets.CREATELY_CI_TOKEN }}

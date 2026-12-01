@@ -1,0 +1,19 @@
+name: Creately Blueprint upload
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/creately
+        with:
+          mode: upload
+          link-id: ${{ vars.CREATELY_LINK_ID }}
+          root: env/prod
+          api-url: ${{ vars.CREATELY_API_URL }}
+          token: ${{ secrets.CREATELY_CI_TOKEN }}
