@@ -13,8 +13,8 @@ resource "aws_db_instance" "orders" {
   identifier          = "shop-orders"
   engine              = "postgres"
   instance_class      = "db.t3.small"
-  allocated_storage   = 20
-  storage_encrypted   = false
+  allocated_storage   = 50
+  storage_encrypted   = true
   publicly_accessible = false
   username            = "shop"
   skip_final_snapshot = true
