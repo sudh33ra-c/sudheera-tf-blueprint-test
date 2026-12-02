@@ -2124,9 +2124,14 @@ function assertBlockName(name) {
 function renderBlock(type, labels, attributes, indent, nested = []) {
   for (const key of Object.keys(attributes)) if (!isValidName(key)) throw new Skip(`${key} is not a valid attribute name`);
   const inner = `${indent}  `;
-  const entries = Object.entries(attributes);
-  const width = entries.length ? Math.max(...entries.map(([key]) => key.length)) : 0;
-  const lines = entries.map(([key, value]) => `${inner}${key.padEnd(width)} = ${renderValue(value, inner)}`);
+  const rendered = Object.entries(attributes).map(([key, value]) => ({ key, text: renderValue(value, inner) }));
+  const single = rendered.filter((item) => !item.text.includes("\n"));
+  const multi = rendered.filter((item) => item.text.includes("\n"));
+  const width = single.length ? Math.max(...single.map((item) => item.key.length)) : 0;
+  const lines = [
+    ...single.map((item) => `${inner}${item.key.padEnd(width)} = ${item.text}`),
+    ...multi.map((item) => `${inner}${item.key} = ${item.text}`)
+  ];
   const header = [type, ...labels.map((label) => JSON.stringify(label))].join(" ");
   const body = [...lines, ...nested.map((text2) => `
 ${text2.replace(/\n$/u, "")}`)].join("\n");
@@ -2301,7 +2306,7 @@ function describe2(edit) {
     case "remove-block":
       return `Remove a \`${code(edit.block)}\` block from \`${code(edit.address)}\``;
     case "add-resource":
-      return `Add \`${code(`${edit.type}.${edit.name}`)}\` in \`${code(`${edit.moduleDir}/${edit.file}`)}\``;
+      return `Add \`${code(`${edit.type}.${edit.name}`)}\``;
     default:
       return "An edit";
   }
