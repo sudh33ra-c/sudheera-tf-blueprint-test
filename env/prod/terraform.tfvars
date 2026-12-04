@@ -1,1 +1,1 @@
-app_instance_type = "t3.small"
+app_instance_type = "t3.large"
